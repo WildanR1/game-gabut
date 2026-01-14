@@ -27,23 +27,23 @@ export function GameModal() {
   const timeString = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
       <div
-        className={`${bgColor} ${borderColor} border-2 rounded-lg shadow-2xl p-8 max-w-sm w-full text-center`}
+        className={`${bgColor} ${borderColor} border-2 rounded-2xl shadow-lg p-8 max-w-sm w-full text-center`}
       >
         <div className="flex justify-center">{icon}</div>
-        <h2 className="text-4xl font-bold mb-6">{title}</h2>
+        <h2 className="text-4xl font-bold mb-6 text-gray-900">{title}</h2>
 
-        <div className="mb-6 flex items-center justify-center gap-2">
+        <div className="mb-8 flex items-center justify-center gap-3 bg-white rounded-lg p-4 border border-gray-200">
           <FaClock className="text-3xl text-blue-600" />
-          <p className="text-5xl font-bold text-gray-800 font-mono">
+          <p className="text-4xl font-bold text-gray-900 font-mono">
             {timeString}
           </p>
         </div>
 
         <button
           onClick={resetGame}
-          className={`w-full ${buttonColor} text-white font-semibold py-3 px-4 rounded-md transition-colors active:opacity-90`}
+          className={`w-full ${buttonColor} text-white font-semibold py-3 px-4 rounded-lg transition-all shadow-md active:scale-95`}
         >
           {isWon ? "Play Again" : "Try Again"}
         </button>

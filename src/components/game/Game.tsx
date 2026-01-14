@@ -16,19 +16,29 @@ export function Game() {
   }, [resetGame]);
 
   return (
-    <div className="min-h-screen bg-linier-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-lg p-8 max-w-md w-full">
-        <h1 className="text-3xl font-bold text-center mb-2 text-gray-800">
-          Minesweeper
-        </h1>
-        <p className="text-center text-gray-600 text-sm mb-6">
-          Left click to reveal, Right click to flag, Double click number to
-          chord
-        </p>
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-5xl font-bold text-gray-900 mb-2">Minesweeper</h1>
+          <p className="text-gray-600 text-sm">
+            Left click to reveal, Right click to flag
+          </p>
+        </div>
 
-        <GameStatus />
-        <Grid />
-        <Controls />
+        {/* Main Game Card */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 border border-gray-200">
+          {/* Game Status */}
+          <GameStatus />
+
+          {/* Game Grid */}
+          <div className="mb-6">
+            <Grid />
+          </div>
+
+          {/* Controls */}
+          <Controls />
+        </div>
       </div>
 
       <GameModal />

@@ -8,17 +8,23 @@ export function GameStatus() {
   const { mineCount } = useGameStore();
 
   return (
-    <div className="flex justify-center items-center gap-8 mb-6 p-4 bg-gray-200 rounded-md">
+    <div className="flex justify-between items-center mb-6 p-4 bg-gray-100 rounded-lg border border-gray-200">
       {/* Bombs Remaining */}
-      <div className="flex items-center gap-2">
-        <FaFlag className="text-2xl text-red-600" />
-        <span className="text-2xl font-bold text-gray-900">{mineCount}</span>
+      <div className="flex items-center gap-3">
+        <FaFlag className="text-xl text-red-500" />
+        <div>
+          <p className="text-xs text-gray-600 uppercase tracking-wide">Bombs</p>
+          <p className="text-2xl font-bold text-gray-900">{mineCount}</p>
+        </div>
       </div>
 
       {/* Timer */}
-      <div className="flex items-center gap-2">
-        <FaClock className="text-2xl text-blue-600" />
-        <Timer />
+      <div className="flex items-center gap-3">
+        <div className="text-right">
+          <p className="text-xs text-gray-600 uppercase tracking-wide">Time</p>
+          <Timer />
+        </div>
+        <FaClock className="text-xl text-blue-600" />
       </div>
     </div>
   );

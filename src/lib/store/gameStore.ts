@@ -14,7 +14,6 @@ interface GameStore extends GameState {
   resetGame: () => void;
   handleCellClick: (row: number, col: number) => void;
   handleCellRightClick: (row: number, col: number) => void;
-  handleCellDoubleClick: (row: number, col: number) => void;
   setElapsedTime: (time: number) => void;
   showGameModal: () => void;
 }
@@ -52,18 +51,53 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ showModal: true });
   },
 
-  // Handle left click (reveal)
+  // Handle left click (reveal unrevealed, or auto-reveal if already revealed)
   handleCellClick: (row: number, col: number) => {
     const { grid, gameStatus, isGameStarted } = get();
 
     // Don't allow actions if game is finished
     if (gameStatus !== null) return;
 
-    // Don't reveal if already revealed or flagged
-    if (grid[row][col].isRevealed || grid[row][col].isFlagged) return;
-
-    // Reveal cell (with flood fill if needed)
     const newGrid = JSON.parse(JSON.stringify(grid)); // Deep copy
+
+    // If cell is already revealed, try auto-reveal adjacent
+    if (newGrid[row][col].isRevealed) {
+      const result = autoRevealAdjacent(newGrid, row, col);
+
+      // If wrong flag placed, game over
+      if (result === "lost") {
+        revealAllMines(newGrid);
+        set({
+          grid: newGrid,
+          gameStatus: "lost",
+        });
+
+        // Delay modal 1 second
+        setTimeout(() => {
+          get().showGameModal();
+        }, 1000);
+
+        return;
+      }
+
+      // Check if won after auto-reveal
+      const won = checkWin(newGrid);
+      set({
+        grid: newGrid,
+        gameStatus: won ? "won" : null,
+      });
+
+      // Show modal if won
+      if (won) {
+        get().showGameModal();
+      }
+
+      return;
+    }
+
+    // If cell is not revealed
+    // Don't reveal if flagged
+    if (newGrid[row][col].isFlagged) return;
 
     // Start timer on first reveal
     if (!isGameStarted) {
@@ -73,13 +107,13 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // If clicked on mine, game over
     if (newGrid[row][col].isMine) {
       newGrid[row][col].isRevealed = true;
-      revealAllMines(newGrid); // Reveal all mines on game over
+      revealAllMines(newGrid);
       set({
         grid: newGrid,
         gameStatus: "lost",
       });
 
-      // Delay modal 1 second untuk let user lihat semua bomb
+      // Delay modal 1 second
       setTimeout(() => {
         get().showGameModal();
       }, 1000);
@@ -87,6 +121,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       return;
     }
 
+    // Reveal cell (with flood fill if needed)
     revealCell(newGrid, row, col);
 
     // Check if won
@@ -96,7 +131,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       gameStatus: won ? "won" : null,
     });
 
-    // Show modal immediately if won
+    // Show modal if won
     if (won) {
       get().showGameModal();
     }
@@ -124,46 +159,5 @@ export const useGameStore = create<GameStore>((set, get) => ({
       grid: newGrid,
       mineCount: newMineCount,
     });
-  },
-
-  // Handle double click / chord click on revealed cell with number
-  handleCellDoubleClick: (row: number, col: number) => {
-    const { grid, gameStatus } = get();
-
-    // Don't allow actions if game is finished
-    if (gameStatus !== null) return;
-
-    const newGrid = JSON.parse(JSON.stringify(grid)); // Deep copy
-
-    // Try auto-reveal adjacent cells
-    const result = autoRevealAdjacent(newGrid, row, col);
-
-    // If wrong flag placed, game over
-    if (result === "lost") {
-      revealAllMines(newGrid); // Reveal all mines on game over
-      set({
-        grid: newGrid,
-        gameStatus: "lost",
-      });
-
-      // Delay modal 1 second untuk let user lihat semua bomb
-      setTimeout(() => {
-        get().showGameModal();
-      }, 1000);
-
-      return;
-    }
-
-    // Check if won after auto-reveal
-    const won = checkWin(newGrid);
-    set({
-      grid: newGrid,
-      gameStatus: won ? "won" : null,
-    });
-
-    // Show modal immediately if won
-    if (won) {
-      get().showGameModal();
-    }
   },
 }));

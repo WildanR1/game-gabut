@@ -9,11 +9,11 @@ export function Grid() {
   return (
     <div className="flex justify-center">
       <div
-        className="gap-0 bg-gray-400 p-1 rounded-md"
+        className="bg-gray-300 border-2 border-gray-300 rounded"
         style={{
           display: "grid",
           gridTemplateColumns: `repeat(10, minmax(0, 1fr))`,
-          gap: "1px",
+          overflow: "hidden",
         }}
       >
         {grid.map((row, rowIndex) =>

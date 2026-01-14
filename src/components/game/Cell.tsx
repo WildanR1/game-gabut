@@ -1,6 +1,5 @@
 "use client";
 
-import { useRef } from "react";
 import { FaBomb, FaFlag } from "react-icons/fa6";
 import { Grid } from "@/lib/types";
 import { useGameStore } from "@/lib/store";
@@ -12,26 +11,10 @@ interface CellProps {
 }
 
 export function Cell({ cell, row, col }: CellProps) {
-  const { handleCellClick, handleCellRightClick, handleCellDoubleClick } =
-    useGameStore();
-  const clickCountRef = useRef(0);
-  const clickTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { handleCellClick, handleCellRightClick } = useGameStore();
 
   const handleClick = () => {
-    clickCountRef.current += 1;
-
-    if (clickCountRef.current === 1) {
-      clickTimeoutRef.current = setTimeout(() => {
-        handleCellClick(row, col);
-        clickCountRef.current = 0;
-      }, 300);
-    } else if (clickCountRef.current === 2) {
-      if (clickTimeoutRef.current !== null) {
-        clearTimeout(clickTimeoutRef.current);
-      }
-      handleCellDoubleClick(row, col);
-      clickCountRef.current = 0;
-    }
+    handleCellClick(row, col);
   };
 
   const handleContextMenu = (e: React.MouseEvent) => {
@@ -47,23 +30,23 @@ export function Cell({ cell, row, col }: CellProps) {
 
   // Base styles
   let baseStyles =
-    "w-8 h-8 flex items-center justify-center cursor-pointer font-bold text-sm border-2 transition-all duration-75";
+    "w-10 h-10 flex items-center justify-center cursor-pointer font-bold text-sm rounded border-2 border-gray-300 transition-all duration-100 active:scale-95";
 
   // Unrevealed cell styling
   if (!isRevealed) {
-    baseStyles +=
-      " bg-gray-300 border-gray-400 hover:bg-gray-350 active:bg-gray-350";
+    baseStyles += " bg-white hover:bg-gray-100 border-2 border-gray-300";
   }
   // Revealed cell styling
   else {
-    baseStyles += " bg-gray-100 border-gray-200";
+    baseStyles += " border-2 border-gray-300";
 
     // Mine revealed
     if (isMine) {
-      baseStyles += " bg-red-500 text-white";
+      baseStyles += " bg-red-100 text-red-700";
     }
     // Safe cell with adjacent mines
     else if (adjacentMines > 0) {
+      baseStyles += " bg-gray-200";
       const colorMap: { [key: number]: string } = {
         1: "text-blue-600",
         2: "text-green-600",
@@ -71,10 +54,12 @@ export function Cell({ cell, row, col }: CellProps) {
         4: "text-blue-800",
         5: "text-red-800",
         6: "text-cyan-600",
-        7: "text-black",
-        8: "text-gray-600",
+        7: "text-gray-900",
+        8: "text-gray-700",
       };
-      baseStyles += ` ${colorMap[adjacentMines] || "text-gray-600"}`;
+      baseStyles += ` ${colorMap[adjacentMines] || "text-gray-700"}`;
+    } else {
+      baseStyles += " bg-gray-200 text-gray-300";
     }
   }
 
