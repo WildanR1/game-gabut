@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { motion } from "motion/react";
 import { useGameStore } from "@/lib/store";
 
 export function Timer() {
@@ -24,6 +25,14 @@ export function Timer() {
   const timeString = `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 
   return (
-    <p className="text-2xl font-bold text-gray-900 font-mono">{timeString}</p>
+    <motion.p
+      className="text-lg font-bold text-gray-900 font-mono"
+      key={elapsedTime}
+      initial={{ scale: 1 }}
+      animate={{ scale: [1, 1.1, 1] }}
+      transition={{ duration: 0.3 }}
+    >
+      {timeString}
+    </motion.p>
   );
 }

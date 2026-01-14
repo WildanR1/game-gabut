@@ -16,6 +16,7 @@ interface GameStore extends GameState {
   handleCellRightClick: (row: number, col: number) => void;
   setElapsedTime: (time: number) => void;
   showGameModal: () => void;
+  setPulsingCells: (cellKeys: Set<string>) => void;
 }
 
 export const useGameStore = create<GameStore>((set, get) => ({
@@ -27,6 +28,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   elapsedTime: 0,
   isGameStarted: false,
   showModal: false,
+  pulsingCells: new Set<string>(), // Track pulsing cells
 
   // Initialize game on first load
   resetGame: () => {
@@ -38,6 +40,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       elapsedTime: 0,
       isGameStarted: false,
       showModal: false,
+      pulsingCells: new Set(),
     });
   },
 
@@ -51,6 +54,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ showModal: true });
   },
 
+  // Set pulsing cells
+  setPulsingCells: (cellKeys: Set<string>) => {
+    set({ pulsingCells: cellKeys });
+  },
+
   // Handle left click (reveal unrevealed, or auto-reveal if already revealed)
   handleCellClick: (row: number, col: number) => {
     const { grid, gameStatus, isGameStarted } = get();
@@ -62,6 +70,21 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     // If cell is already revealed, try auto-reveal adjacent
     if (newGrid[row][col].isRevealed) {
+      // Trigger pulse effect on adjacent cells
+      if (!newGrid[row][col].isMine && newGrid[row][col].adjacentMines > 0) {
+        const adjacent = new Set<string>();
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            adjacent.add(`${row + dr}-${col + dc}`);
+          }
+        }
+        get().setPulsingCells(adjacent);
+        // Clear pulse after animation
+        setTimeout(() => {
+          get().setPulsingCells(new Set());
+        }, 200);
+      }
+
       const result = autoRevealAdjacent(newGrid, row, col);
 
       // If wrong flag placed, game over

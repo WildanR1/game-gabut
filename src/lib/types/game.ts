@@ -17,4 +17,5 @@ export type GameState = {
   elapsedTime: number; // in seconds
   isGameStarted: boolean; // timer starts when true
   showModal: boolean; // untuk delay modal saat kalah
+  pulsingCells: Set<string>; // track cells yang sedang pulse effect
 };
